@@ -9,6 +9,7 @@ on:
       - '*'
   pull_request:
     branches: [master]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -29,6 +30,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
-      - run: npm ci
+      - run: npm i
       - run: npm test
       - run: npm run test:nestjs
