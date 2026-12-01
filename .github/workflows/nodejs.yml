@@ -70,29 +70,7 @@ jobs:
         run: npm i
 
   # chaque job tourne sur un runner neuf donc on refait checkout setup et cache
-  test:
-    needs: build
-    if: needs.build.outputs.app == 'true'
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-      - name: Cache node_modules
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
-
-      - run: npm i
-      - run: npm test
-
+  # fail fast on lance d'abord la suite la plus courte
   test-nestjs:
     needs: build
     if: needs.build.outputs.nestjs == 'true'
@@ -115,3 +93,28 @@ jobs:
 
       - run: npm i
       - run: npm run test:nestjs
+
+  test:
+    # build reste dans needs pour lire ses outputs
+    needs: [build, test-nestjs]
+    # sans !failure() le job serait sauté dès que test-nestjs est sauté
+    if: ${{ !failure() && !cancelled() && needs.build.outputs.app == 'true' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      - run: npm i
+      - run: npm test
