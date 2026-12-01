@@ -68,7 +68,7 @@ describe('DELETE /order', () => {
     const getNotDeletedOrderStatus = await testSetup
       .getHTTPClient()
       .get(`/order/${notDeletedOrder}`);
-    expect(getDeletedOrderStatus.status).toBe(410);
+    expect(getDeletedOrderStatus.status).toBe(404);
     expect(getNotDeletedOrderStatus.status).toBe(200);
   });
 });
